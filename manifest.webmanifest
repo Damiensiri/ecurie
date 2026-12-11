@@ -1,7 +1,8 @@
 {
   "name": "Backstage Écurie D. Siri — Production",
   "short_name": "Backstage Production",
-  "start_url": "/",
+  "id": "/",
+  "start_url": "/?v=20261211-reservations-backstage-prod1",
   "scope": "/",
   "display": "standalone",
   "background_color": "#090b0f",

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Espaces — Backstage production</title>
 <meta name="theme-color" content="#102b45">
-<link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="assets/css/administration.css?v=20261208-hours-mobile-prod1">
+<link rel="manifest" href="manifest.webmanifest?v=20261211-reservations-backstage-prod1">
+  <link rel="stylesheet" href="assets/css/administration.css?v=20261211-reservations-backstage-prod1">
 <link rel="stylesheet" href="assets/css/backstage-shell.css?v=20260831-1">
 </head>
 <body>
@@ -109,6 +109,29 @@
       </label>
       <button id="saveSpaceBtn" type="button">Enregistrer les informations</button>
       <p id="spaceStatusMessage" class="status" role="status"></p>
+    </details>
+    <details id="workReservationPanel" class="panel collapsible-panel" hidden>
+      <summary><span class="panel-title">Programmation des réservations</span><span id="workReservationBadge" hidden>À valider</span></summary>
+      <p class="section-help">Préparez les créneaux de cet espace et validez la semaine pour les afficher dans la PWA.</p>
+      <fieldset class="work-reservation-form">
+        <button id="workReservationReminder" class="secondary work-reservation-reminder" type="button" hidden></button>
+        <div class="work-reservation-navigation">
+          <button type="button" class="secondary" data-week-offset="-7" aria-label="Semaine précédente">‹</button>
+          <strong id="workReservationWeek"></strong>
+          <button type="button" class="secondary" data-week-offset="7" aria-label="Semaine suivante">›</button>
+        </div>
+        <div class="work-reservation-tools">
+          <button type="button" class="secondary" data-week-offset="0">Cette semaine</button>
+          <button type="button" class="secondary" id="reloadWorkReservationWeek">Recharger</button>
+        </div>
+        <p id="workReservationState" class="section-help"></p>
+        <div id="workReservationDays" class="work-reservation-days"></div>
+        <div class="work-reservation-actions">
+          <button id="saveWorkReservationDraft" class="secondary" type="button">Enregistrer le brouillon</button>
+          <button id="publishWorkReservationWeek" type="button" aria-label="Valider et afficher">Valider</button>
+        </div>
+      </fieldset>
+      <p id="workReservationNotice" class="status" role="status"></p>
     </details>
     <details class="panel technical-fallback">
       <summary>Base technique de cet espace</summary>
@@ -325,9 +348,10 @@
 </main>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script src="assets/js/notification-format.js?v=20260831-1"></script>
-<script src="assets/js/administration.js?v=20261208-hours-mobile-prod1"></script>
+<script src="assets/js/work-reservations.js?v=20261211-reservations-backstage-prod1"></script>
+<script src="assets/js/administration.js?v=20261211-reservations-backstage-prod1"></script>
 <script src="assets/js/backstage-push.js?v=20260831-1"></script>
 <script src="assets/js/status-realtime.js?v=20260831-1"></script>
-<script src="assets/js/backstage-shell.js?v=ordre-statistiques-prod1"></script>
+<script src="assets/js/backstage-shell.js?v=20261211-reservations-backstage-prod1"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 (function(){
   const links=[
     ["Accueil","index.html","⌂"],
-    ["Espaces","administration.html?section=spaces","🏇"],
+    ["Espaces","administration.html?section=spaces&v=20261211-reservations-backstage-prod1","🏇"],
     ["Planning","planning.html","🐴"],
     ["Chevaux","horses.html","🐎"],
     ["Paddocks","paddocks.html","🗓️"],
@@ -15,7 +15,8 @@
     ["Statistiques","statistics.html","📊"],
     ["Utilisateurs","users.html","👤"],
     ["Thèmes","themes.html","🎨"],
-    ["Paramètres","administration.html?section=settings","⚙️"]
+    ["Paramètres","administration.html?section=settings","⚙️"],
+    ["Mettre à jour Backstage","update.html","↻"]
   ];
   const button=document.createElement("button");
   button.className="backstage-menu-button";

@@ -180,6 +180,8 @@
     }
   }
 
+  const workReservations=window.mountWorkReservations(api);
+
   async function loadAll(){
     setStatus(elements.connectionStatus,"Chargement…");
     try{
@@ -337,6 +339,7 @@
     renderSelectedSpace();
     const space=operations.spaces.find(item=>item.slug===slug);
     elements.spaceEditorTitle.textContent=`Modifier ${space?.label||"l’espace"}`;
+    workReservations.select(slug);
     elements.spaceEditor.hidden=false;
     document.body.classList.add("space-editor-open");
     elements.closeSpaceEditor.focus();
@@ -1098,6 +1101,7 @@
 
   elements.spaceSelect.addEventListener("change",renderSelectedSpace);
   function closeSpaceEditor(){
+    if(!elements.spaceEditor.hidden&&!workReservations.close())return;
     elements.spaceEditor.hidden=true;
     document.body.classList.remove("space-editor-open");
   }
