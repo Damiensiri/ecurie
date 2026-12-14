@@ -804,73 +804,118 @@
   }
 
   function renderHourExceptions(){
-    if(!elements.hourExceptionsList)return;
-    elements.hourExceptionsList.replaceChildren();
-    const list=operations.hourExceptions||[];
-    if(!list.length){
+    const container=elements.hourExceptionsList;
+    if(!container)return;
+    const previousGroups=new Map([...container.querySelectorAll("[data-hour-exception-scope]")]
+      .map(group=>[group.dataset.hourExceptionScope,group.open]));
+    container.replaceChildren();
+    const groups=new Map([
+      ["general",{label:"Écuries",items:[]}],
+      ["work",{label:"Travail",items:[]}],
+      ["paddocks",{label:"Paddocks",items:[]}],
+      ["other",{label:"Autres",items:[]}]
+    ]);
+    for(const item of operations.hourExceptions||[]){
+      (groups.get(item.scope)||groups.get("other")).items.push(item);
+    }
+    const visibleGroups=[...groups].filter(([,group])=>group.items.length);
+    if(!visibleGroups.length){
       const empty=document.createElement("p");
       empty.className="empty";
       empty.textContent="Aucune exception horaire enregistrée.";
-      elements.hourExceptionsList.appendChild(empty);
+      container.appendChild(empty);
       return;
     }
-    list.forEach(item=>{
-      const row=document.createElement("article");
-      row.className="exception-item";
-      const scopeLabel={general:"Écuries",work:"Travail",paddocks:"Paddock"}[item.scope]||item.scope;
-      const targetLabel=hourExceptionTargets(item.scope).find(target=>target.slug===item.targetSlug)?.label||item.targetSlug;
-      const statusLabel={ouvert:"Ouvert",ferme:"Fermé","hors-service":"Hors service"}[item.manualStatus]||item.manualStatus;
-      const text=document.createElement("div");
+    for(const [scope,{label,items}] of visibleGroups){
+      const group=document.createElement("details");
+      group.className="hour-exception-group";
+      group.dataset.hourExceptionScope=scope;
+      group.open=previousGroups.get(scope)??visibleGroups.length===1;
+
+      const summary=document.createElement("summary");
       const title=document.createElement("strong");
-      title.textContent=targetLabel;
-      const meta=document.createElement("p");
-      meta.className="hour-exception-meta";
-      const [year,month,day]=item.date.split("-");
-      meta.textContent=`${day}/${month}/${year} · ${scopeLabel}`;
-      const message=document.createElement("p");
-      const periods=item.openingPeriods?.length?item.openingPeriods:
-        (item.opensAt&&item.closesAt?[item]:[]);
-      message.textContent=periods.length?statusLabel:`${statusLabel} · journée complète`;
-      text.append(title,meta,message);
-      if(periods.length){
-        const times=document.createElement("ul");
-        times.className="hour-exception-slots";
-        periods.forEach(period=>{
-          const time=document.createElement("li");
-          time.textContent=`${period.opensAt} – ${period.closesAt}`;
-          times.appendChild(time);
-        });
-        text.appendChild(times);
+      title.textContent=label;
+      const count=document.createElement("span");
+      count.textContent=`${items.length} exception${items.length>1?"s":""}`;
+      summary.append(title,count);
+      group.appendChild(summary);
+
+      const targets=new Map();
+      for(const item of items){
+        const target=targets.get(item.targetSlug)||[];
+        target.push(item);
+        targets.set(item.targetSlug,target);
       }
-      const edit=document.createElement("button");
-      edit.type="button";
-      edit.className="compact";
-      edit.textContent="Modifier";
-      edit.addEventListener("click",()=>{
-        elements.hourExceptionDate.value=item.date;
-        elements.hourExceptionScope.value=item.scope;
-        renderHourExceptionTargets();
-        elements.hourExceptionTarget.value=item.targetSlug;
-        elements.hourExceptionStatusSelect.value=item.manualStatus;
-        elements.hourExceptionOpen.value=periods[0]?.opensAt||"";
-        elements.hourExceptionClose.value=periods[0]?.closesAt||"";
-        hourExceptionPeriods.replaceChildren();
-        periods.slice(1).forEach(period=>appendHourExceptionPeriod(period));
-        updateHourExceptionPeriods();
-        elements.hourExceptionDate.closest("details").open=true;
-        elements.hourExceptionDate.focus();
+      const targetLabels=new Map(hourExceptionTargets(scope).map(({slug,label})=>[slug,label]));
+      const sortedTargets=new Set([...targetLabels.keys(),...targets.keys()]);
+      for(const slug of sortedTargets){
+        const targetItems=targets.get(slug);
+        if(!targetItems)continue;
+        const section=document.createElement("div");
+        section.className="hour-exception-target";
+        if(scope!=="general"){
+          const heading=document.createElement("h3");
+          heading.textContent=targetLabels.get(slug)||slug;
+          section.appendChild(heading);
+        }
+        section.append(...targetItems.map(renderHourException));
+        group.appendChild(section);
+      }
+      container.appendChild(group);
+    }
+  }
+
+  function renderHourException(item){
+    const row=document.createElement("article");
+    row.className="exception-item";
+    const statusLabel={ouvert:"Ouvert",ferme:"Fermé","hors-service":"Hors service"}[item.manualStatus]||item.manualStatus;
+    const text=document.createElement("div");
+    const title=document.createElement("strong");
+    const [year,month,day]=item.date.split("-");
+    title.textContent=`${day}/${month}/${year}`;
+    const message=document.createElement("p");
+    const periods=item.openingPeriods?.length?item.openingPeriods:
+      (item.opensAt&&item.closesAt?[item]:[]);
+    message.textContent=periods.length?statusLabel:`${statusLabel} · journée complète`;
+    text.append(title,message);
+    if(periods.length){
+      const times=document.createElement("ul");
+      times.className="hour-exception-slots";
+      periods.forEach(period=>{
+        const time=document.createElement("li");
+        time.textContent=`${period.opensAt} – ${period.closesAt}`;
+        times.appendChild(time);
       });
-      const remove=document.createElement("button");
-      remove.type="button";
-      remove.className="danger compact";
-      remove.textContent="Supprimer";
-      remove.addEventListener("click",()=>deleteHourException(item));
-      const actions=document.createElement("div");
-      actions.className="hour-exception-actions";
-      actions.append(edit,remove);
-      row.append(text,actions);
-      elements.hourExceptionsList.appendChild(row);
+      text.appendChild(times);
+    }
+    const edit=document.createElement("button");
+    edit.type="button";
+    edit.className="compact";
+    edit.textContent="Modifier";
+    edit.addEventListener("click",()=>{
+      elements.hourExceptionDate.value=item.date;
+      elements.hourExceptionScope.value=item.scope;
+      renderHourExceptionTargets();
+      elements.hourExceptionTarget.value=item.targetSlug;
+      elements.hourExceptionStatusSelect.value=item.manualStatus;
+      elements.hourExceptionOpen.value=periods[0]?.opensAt||"";
+      elements.hourExceptionClose.value=periods[0]?.closesAt||"";
+      hourExceptionPeriods.replaceChildren();
+      periods.slice(1).forEach(period=>appendHourExceptionPeriod(period));
+      updateHourExceptionPeriods();
+      elements.hourExceptionDate.closest("details").open=true;
+      elements.hourExceptionDate.focus();
     });
+    const remove=document.createElement("button");
+    remove.type="button";
+    remove.className="danger compact";
+    remove.textContent="Supprimer";
+    remove.addEventListener("click",()=>deleteHourException(item));
+    const actions=document.createElement("div");
+    actions.className="hour-exception-actions";
+    actions.append(edit,remove);
+    row.append(text,actions);
+    return row;
   }
 
   async function refreshOperations(){

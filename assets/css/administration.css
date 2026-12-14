@@ -174,8 +174,24 @@ button.compact{width:auto;padding:8px 10px;font-size:11px}
 }
 .hour-exception-panel #addHourExceptionPeriod{margin:8px 0}
 .hour-exception-panel [data-remove-period]{margin-top:5px}
+.hour-exception-group{min-width:0;border:1px solid #ffffff24;border-radius:12px;background:#071b2b66}
+.hour-exception-group>summary{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:44px;
+  padding:8px 11px;
+  cursor:pointer;
+  list-style:none;
+}
+.hour-exception-group>summary::-webkit-details-marker{display:none}
+.hour-exception-group>summary span{margin-left:auto;color:#b9d6e6;font-size:12px;white-space:nowrap}
+.hour-exception-group>summary::after{content:"⌄";color:#b9d6e6;font-size:17px;line-height:1}
+.hour-exception-group[open]>summary::after{transform:rotate(180deg)}
+.hour-exception-target{display:grid;gap:6px;margin:0 8px 8px}
+.hour-exception-target+.hour-exception-target{margin-top:12px}
+.hour-exception-target h3{margin:0 2px;color:#b9d6e6;font-size:13px}
 #hourExceptionsList .exception-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px}
-#hourExceptionsList .hour-exception-meta{color:#b9d6e6;white-space:normal}
 #hourExceptionsList .hour-exception-actions{display:flex;flex-wrap:wrap;gap:8px}
 #hourExceptionsList .hour-exception-actions button.danger{background:#d05a5a18;border-color:#ffaaa766;color:#ffc0bd}
 .hour-exception-slots{display:flex;flex-wrap:wrap;gap:5px 8px;margin:6px 0 0;padding:0;list-style:none}
