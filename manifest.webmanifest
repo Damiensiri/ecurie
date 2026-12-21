@@ -2,7 +2,7 @@
   "name": "Backstage Écurie D. Siri — Production",
   "short_name": "Backstage Production",
   "id": "/",
-  "start_url": "/?v=20261221-reservations-activites-prod1",
+  "start_url": "/?v=20261221-copie-plages-prod1",
   "scope": "/",
   "display": "standalone",
   "background_color": "#090b0f",
