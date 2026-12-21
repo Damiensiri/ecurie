@@ -194,7 +194,7 @@ window.mountActivityBookings = function(api) {
   function renderDaySlots(slots) {
     daySlots.replaceChildren(...slots.map(slot => {
       const row = node("div", "", "activity-day-slot");
-      const label = slot.otherActivity ? "Réservé pour l’autre activité" :
+      const label = slot.blocked ? "Créneau bloqué" : slot.otherActivity ? "Réservé pour l’autre activité" :
         slot.bookings ? `${slot.bookings} réservation${slot.bookings > 1 ? "s" : ""}` : "Aucune réservation";
       row.append(node("strong", `${slot.start}–${slot.finish}`), node("span", label));
       return row;
@@ -358,16 +358,21 @@ window.mountActivityBookings = function(api) {
   };
 
   return {
-    select(slug) {
+    select(slug, {open = false, activity: selectedActivity = "longe"} = {}) {
       space = ["carriere", "manege"].includes(slug) ? slug : null;
-      activity = "longe";
+      activity = selectedActivity;
       activitySelect.value = activity;
-      panel.open = false;
+      panel.open = open && Boolean(space);
       panel.hidden = !space;
       delete panel.dataset.loaded;
       resetEditor();
+      if (panel.open) {
+        panel.dataset.loaded = space;
+        load();
+      }
     },
     canClose,
+    refreshPreview() {if (panel.open && record) loadDay();},
     close() {
       revision++;
       previewVersion++;

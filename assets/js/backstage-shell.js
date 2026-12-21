@@ -2,6 +2,7 @@
   const links=[
     ["Accueil","index.html","⌂"],
     ["Espaces","administration.html?section=spaces&v=20261211-reservations-backstage-prod1","🏇"],
+    ["Activités","administration.html?section=activities&v=20261221-gestion-activites-prod1","📅"],
     ["Planning","planning.html","🐴"],
     ["Chevaux","horses.html","🐎"],
     ["Paddocks","paddocks.html","🗓️"],

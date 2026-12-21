@@ -112,3 +112,58 @@
 #activityCopyTargets input:disabled{opacity:.5}
 #activityCopyStatus{margin:0}
 #activityCopyStatus:empty{display:none}
+
+[data-admin-section="activities"] .panel-heading button{min-height:44px}
+[data-admin-section="activities"] .status:empty{display:none}
+#activitiesSettings{display:inline-block;margin-top:8px;color:#b9e5ff}
+.activity-page-selectors{margin:0 0 16px}
+.activity-page-selectors label,.activity-page-selectors select{min-width:0}
+#upcomingActivities{display:grid;gap:12px}
+#upcomingActivities h3{margin:12px 0 6px;font-size:14px;color:#c1d9e7}
+#upcomingActivities ul{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+#upcomingActivities li{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:48px;
+  padding:8px 10px;
+  border:1px solid #ffffff24;
+  border-radius:12px;
+}
+#upcomingActivities li div{min-width:0;overflow-wrap:anywhere}
+#upcomingActivities li small{display:block;color:#c1d9e7}
+#upcomingActivities li > button{flex:none;min-height:44px}
+.activity-page-actions,.activity-list-filters{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:end;
+  gap:8px;
+  margin-top:12px;
+}
+.activity-page-actions button{width:100%;min-height:44px}
+.activity-list-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+.activity-list-filters label,.activity-list-filters select{min-width:0;margin-bottom:0}
+#manageActivityForm{margin-top:12px;padding:12px;border:1px solid #ffffff24;border-radius:12px}
+#manageActivityForm legend{padding:0 0 6px}
+#manageActivityHelp{margin:0}
+#manageActivityForm .activity-page-actions{margin-top:0}
+#moreActivities{margin-top:12px}
+@media(max-width:480px){
+  .activity-list-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .activity-list-filters label:first-child{grid-column:1/-1}
+}
+@media(max-width:370px){
+  [data-admin-section="activities"] .activity-booking-date{grid-template-columns:minmax(0,1fr)}
+}
+#upcomingActivities li p{margin:4px 0;white-space:pre-wrap}
+#cancelActivityDialog{
+  width:min(440px,calc(100% - 24px));
+  padding:18px;
+  color:#f6fbff;
+  background:#102d45;
+  border:1px solid #ffffff30;
+  border-radius:20px;
+}
+#cancelActivityDialog::backdrop{background:#000a}
+#cancelActivityDialog h2{margin:0}
