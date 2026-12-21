@@ -86,7 +86,7 @@ test("les notifications Backstage utilisent OneSignal et l’API Cloudflare prod
 });
 
 test("le nouveau planning utilise uniquement D1 production",()=>{
-  assert.match(home,/href="planning\.html"/);
+  assert.match(home,/href="planning\.html(?:\?v=[^"]+)?"/);
   assert.match(shell,/\["Planning","planning\.html"/);
   assert.match(stablePlanning,/ecurie-notifications-prod\.damiensiri-pro\.workers\.dev/);
   assert.doesNotMatch(stablePlanning,/notifications_beta|notifications-beta|bêta/i);

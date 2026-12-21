@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#102b45">
 <link rel="manifest" href="manifest.webmanifest?v=20261211-reservations-backstage-prod1">
   <link rel="stylesheet" href="assets/css/administration.css?v=20261214-groupes-exceptions-prod1">
+<link rel="stylesheet" href="assets/css/activity-bookings.css?v=20261221-reservations-activites-prod1">
 <link rel="stylesheet" href="assets/css/backstage-shell.css?v=20260831-1">
 </head>
 <body>
@@ -132,6 +133,59 @@
         </div>
       </fieldset>
       <p id="workReservationNotice" class="status" role="status"></p>
+    </details>
+    <details id="activityBookingPanel" class="panel collapsible-panel" hidden>
+      <summary><span class="panel-title">Réservations de longe et de liberté</span></summary>
+      <label>Activité
+        <select id="activityBookingKind">
+          <option value="longe">Longe</option>
+          <option value="liberte">Liberté</option>
+        </select>
+      </label>
+      <p class="section-help">Ajoutez des plages les jours où vous souhaitez proposer la réservation. Une fermeture ou une interdiction ponctuelle bloque uniquement les créneaux concernés.</p>
+      <form id="activityBookingForm" novalidate>
+        <fieldset class="activity-booking-form" disabled>
+          <div class="activity-booking-fields">
+            <label>Durée (min)<input name="duration" type="number" min="10" max="180" required></label>
+            <label>Places par créneau<input name="capacity" type="number" min="1" max="20" required></label>
+          </div>
+          <section aria-labelledby="activityDayTitle">
+            <h3 id="activityDayTitle">Planning de la journée</h3>
+            <label>Jour à afficher
+              <span class="work-reservation-time activity-booking-date-control">
+                <span id="activityPreviewDateValue" class="work-reservation-time-value" aria-hidden="true">Choisir</span>
+                <input name="previewDate" type="date">
+              </span>
+            </label>
+            <p id="activityDayStatus" class="section-help" role="status"></p>
+            <div id="activityDaySlots"></div>
+          </section>
+          <section aria-labelledby="activityWeeklyTitle">
+            <h3 id="activityWeeklyTitle">Chaque semaine</h3>
+            <div id="activityBookingDays"></div>
+          </section>
+          <section aria-labelledby="activityDatedTitle">
+            <h3 id="activityDatedTitle">Date précise</h3>
+            <div class="activity-booking-date">
+              <label>Date de la plage
+                <span class="work-reservation-time activity-booking-date-control">
+                  <span id="activityDatedValue" class="work-reservation-time-value" aria-hidden="true">Choisir</span>
+                  <input name="specificDate" type="date">
+                </span>
+              </label>
+              <button id="activityAddDatedPeriod" class="secondary" type="button">Ajouter la date</button>
+            </div>
+            <div id="activityDatedPeriods"></div>
+          </section>
+          <button type="submit">Enregistrer le planning</button>
+        </fieldset>
+      </form>
+      <p id="activityBookingStatus" class="status" role="status"></p>
+      <button id="activityBookingReload" type="button" class="secondary" hidden>Recharger le planning</button>
+      <details>
+        <summary>Réservations à venir</summary>
+        <ul id="activityBookingReservations"></ul>
+      </details>
     </details>
     <details class="panel technical-fallback">
       <summary>Base technique de cet espace</summary>
@@ -349,7 +403,8 @@
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script src="assets/js/notification-format.js?v=20260831-1"></script>
 <script src="assets/js/work-reservations.js?v=20261211-reservations-backstage-prod1"></script>
-<script src="assets/js/administration.js?v=20261214-groupes-exceptions-prod1"></script>
+<script src="assets/js/activity-bookings.js?v=20261221-reservations-activites-prod1"></script>
+<script src="assets/js/administration.js?v=20261221-reservations-activites-prod1"></script>
 <script src="assets/js/backstage-push.js?v=20261212-abonnement-backstage-prod1"></script>
 <script src="assets/js/status-realtime.js?v=20260831-1"></script>
 <script src="assets/js/backstage-shell.js?v=20261211-reservations-backstage-prod1"></script>
