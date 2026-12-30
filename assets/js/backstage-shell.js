@@ -4,7 +4,7 @@
     ["Espaces","administration.html?section=spaces&v=20261211-reservations-backstage-prod1","🏇"],
     ["Activités","administration.html?section=activities&v=20261221-gestion-activites-prod1","📅"],
     ["Planning","planning.html","🐴"],
-    ["Chevaux","horses.html","🐎"],
+    ["Chevaux","horses.html?v=20261230-documents-prod1","🐎"],
     ["Paddocks","paddocks.html","🗓️"],
     ["Liberté","liberte.html","🌿"],
     ["Notifications","administration.html?section=notifications","🔔"],
