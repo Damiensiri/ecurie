@@ -37,12 +37,17 @@ function prepare(data){
  spaces=Object.keys(labels).map((key,i)=>{
   const ranges=(data.hours[key]||[]).filter(timed);
   const bookings=entries.filter(e=>e.space===key&&timed(e));
+  for(const e of bookings){
+   e.exclusive=i>=3||e.type==='reserve'||(e.type==='cours'&&bookings.some(b=>b.type==='reserve'&&b.start===e.start&&b.end===e.end));
+  }
   // A published closure can coincide with a horse lesson. Keep both in the detail.
   const bars=bookings.filter(e=>!(e.type==='reserve'&&bookings.some(b=>b.type==='cours'&&b.start===e.start&&b.end===e.end)));
   return {key,park:i>=3,symbol:['clock','arena','roof'][i]||'park',ranges,bookings,bars};
  });
 }
-const reserved=s=>s.bookings.some(active);
+// Seule la programmation publiée privatise un espace de travail.
+const reserved=s=>s.bookings.some(e=>active(e)&&e.exclusive);
+const color=e=>e.kind===3&&!e.exclusive?'#86baff':palette[e.kind];
 const open=s=>s.ranges.some(r=>r.kind===0&&active(r));
 function status(s){
  const suffix=s.park||s.key==='manege'?'':s.key==='general'?'es':'e';
@@ -58,15 +63,15 @@ function render(){
  ['map','Espaces réservés',occupied.length+' / '+(spaces.length-1),occupied.map(s=>labels[s.key]).join(', ')||'À '+clock(minute),3],
  ...[1,2].map(k=>{
   const allowed=spaces.filter(s=>!reserved(s)&&s.ranges.some(r=>r.kind===k&&active(r)));
-  const current=entries.filter(e=>e.type===['','longe','liberte'][k]&&timed(e)&&active(e));
-  return ['horse',kinds[k],allowed.map(s=>labels[s.key]).join(' et ')||'—',current.length?'Réservé · '+[...new Set(current.map(e=>labels[e.space]))].join(', '):allowed.length?'Plage autorisée':'Aucun espace libre',k];
+  const current=entries.filter(e=>e.space&&e.type===['','longe','liberte'][k]&&timed(e)&&active(e));
+  return ['horse',kinds[k],allowed.map(s=>labels[s.key]).join(' et ')||'—',current.length?'En cours · '+[...new Set(current.map(e=>labels[e.space]))].join(', '):allowed.length?'Plage autorisée':'Hors plage autorisée',k];
  })
  ];
  $('stats').innerHTML=cards.map(([symbol,name,v,sub,k],i)=>`<button class="metric" data-card="${i}" style="--c:${palette[k]}"><span>${icon(symbol)}</span><div><small>${name}</small><strong>${v}</strong><small>${sub}</small></div></button>`).join('');
  drawGrid();
  const changes=spaces.flatMap(s=>[...s.ranges,...s.bars].flatMap(e=>[e.start,e.end].map((time,i)=>({s,e,time,i})))).filter(x=>x.time>minute).sort((a,b)=>a.time-b.time);
  $('count').textContent=changes.length;
- $('next').innerHTML=changes.map(({s,e,time,i})=>`<button class="event" data-space="${s.key}" style="--c:${palette[e.kind]}"><time>${clock(time)}</time><span><b>${place(s)}</b><small>${e.kind?(i?'Fin':'Début')+' · '+esc(title(e)):i?'Fermeture':'Ouverture'}</small></span>${icon('right')}</button>`).join('')||'<p>Aucun changement prévu.</p>';
+ $('next').innerHTML=changes.map(({s,e,time,i})=>`<button class="event" data-space="${s.key}" style="--c:${color(e)}"><time>${clock(time)}</time><span><b>${place(s)}</b><small>${e.kind?(i?'Fin':'Début')+' · '+esc(title(e)):i?'Fermeture':'Ouverture'}</small></span>${icon('right')}</button>`).join('')||'<p>Aucun changement prévu.</p>';
  drawHorses();
 }
 function drawGrid(){
@@ -87,15 +92,19 @@ function drawGrid(){
    row.push(b);
   }
   const tracks=[...rows,...lanes].map(row=>'<div class="track">'+row.map(e=>{
-   const text=(e.kind===3&&e.type!=='reserve'?'Réservé · ':'')+title(e)+' · '+period(e);
+   const text=(e.kind===3&&e.type!=='reserve'&&e.exclusive?'Réservé · ':'')+title(e)+' · '+period(e);
    const compact=e.kind===3?(e.type==='reserve'?'Réservé':title(e)):((e.kind&&e.end-e.start>120)?kinds[e.kind]+' · ':'')+period(e);
-   return `<button class="block" data-space="${s.key}" aria-label="${esc(text)}" title="${esc(text)}" style="left:${pct(e.start)};width:${(e.end-e.start)*100/60/(to-from)}%;--c:${palette[e.kind]}">${e.kind===3&&e.end-e.start<50?'':esc(compact)}</button>`;
+   return `<button class="block" data-space="${s.key}" aria-label="${esc(text)}" title="${esc(text)}" style="left:${pct(e.start)};width:${(e.end-e.start)*100/60/(to-from)}%;--c:${color(e)}">${e.kind===3&&e.end-e.start<50?'':esc(compact)}</button>`;
   }).join('')+'</div>').join('');
-  const summary=s.bars.map(e=>`<button data-space="${s.key}" class="slot-info ${active(e)?'current':''}"><b>${period(e)}</b> ${esc(title(e))}</button>`).join('');
-  return `<div class="lane"><button class="space" data-space="${s.key}">${icon(s.symbol)}<span>${labels[s.key]}<small class="${reserved(s)?'busy':''}">${s.park?'Paddock · ':''}${status(s)}</small></span></button><div class="tracks">${tracks||'<p>Aucune ouverture</p>'}</div></div>${summary?`<div class="summary">${summary}</div>`:''}`;
+  const summary=s.bars.map(e=>`<button data-space="${s.key}" style="--slot:${color(e)}" class="slot-info ${active(e)?'current':''}"><b>${period(e)}</b> ${esc(title(e))}</button>`).join('');
+  return `<div class="lane"><button class="space" data-space="${s.key}">${icon(s.symbol)}<span>${labels[s.key]}<small class="${reserved(s)?'busy':''}">${s.park?'Paddock · ':''}${status(s)}</small></span></button><div class="tracks">${tracks||'<p>Aucune ouverture</p>'}</div></div>${summary?`<div class="summary" tabindex="0" role="group" aria-label="Créneaux · ${place(s)}">${summary}</div>`:''}`;
  }).join('')+`<div class="pin" style="left:calc(var(--name) + (100% - var(--name)) * ${(minute/60-from)/(to-from)} - 1px)"></div>`;
  if(!shown.length)$('grid').innerHTML='<p>Aucune réservation avec horaire et espace.</p>';
  centerTime();
+ for(const row of $('grid').querySelectorAll('.summary')){
+  const current=row.querySelector('.current');
+  if(current)row.scrollLeft=current.offsetLeft-8;
+ }
 }
 function centerTime(){
  const pin=$('grid').querySelector('.pin'),scroll=$('scroll');
@@ -122,7 +131,7 @@ function modal(title,html){
  if(!$('detail').open)$('detail').showModal();
  $('detail').scrollTop=0;
 }
-const line=e=>`<div class="legend"><i style="--c:${palette[e.kind]}"></i><span>${esc(title(e))}</span><b>${period(e)}</b></div>`;
+const line=e=>`<div class="legend"><i style="--c:${color(e)}"></i><span>${esc(title(e))}</span><b>${period(e)}</b></div>`;
 function showSpace(s){
  modal(place(s),`<p>${status(s)} à ${clock(minute)}</p>`+s.ranges.map(line).join('')+'<p>Réservations et activités planifiées</p>'+(s.bookings.map(line).join('')||'Aucune réservation'));
 }

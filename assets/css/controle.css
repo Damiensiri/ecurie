@@ -158,9 +158,9 @@ select{min-height:36px}
 .horse,.legend,.event{overflow-wrap:anywhere}
 .legend b{white-space:nowrap}
 #grid .lane:first-child .space{min-height:34px}
-.summary{position:sticky;left:0;display:flex;flex-wrap:wrap;gap:6px;padding:5px 0 10px;width:var(--visible,100%);background:var(--panel);z-index:2}
-.slot-info{border:1px solid #ff90983b;background:#ff90980a;padding:7px 9px;border-radius:8px;font-size:12px;overflow-wrap:anywhere}
-.slot-info b{color:#ffabb2;margin-right:4px}
-.slot-info.current{border-color:#ff9098;background:#ff909820}
+.summary{position:sticky;left:0;display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;gap:6px;padding:5px 0 10px;width:var(--visible,100%);background:var(--panel);z-index:3}
+.slot-info{flex:none;white-space:nowrap;border:1px solid color-mix(in srgb,var(--slot) 30%,transparent);background:color-mix(in srgb,var(--slot) 5%,transparent);padding:7px 9px;border-radius:8px;font-size:12px;overflow-wrap:anywhere}
+.slot-info b{color:var(--slot);margin-right:4px}
+.slot-info.current{border-color:var(--slot);background:color-mix(in srgb,var(--slot) 14%,transparent)}
 
 .daynav{display:flex;align-items:center;gap:6px}.daynav button{font-size:22px;line-height:20px;min-width:40px;text-align:center}
