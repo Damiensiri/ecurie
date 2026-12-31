@@ -94,26 +94,63 @@ function drawGrid(){
   const tracks=[...rows,...lanes].map(row=>'<div class="track">'+row.map(e=>{
    const text=(e.kind===3&&e.type!=='reserve'&&e.exclusive?'Réservé · ':'')+title(e)+' · '+period(e);
    const compact=e.kind===3?(e.type==='reserve'?'Réservé':title(e)):((e.kind&&e.end-e.start>120)?kinds[e.kind]+' · ':'')+period(e);
-   return `<button class="block" data-space="${s.key}" aria-label="${esc(text)}" title="${esc(text)}" style="left:${pct(e.start)};width:${(e.end-e.start)*100/60/(to-from)}%;--c:${color(e)}">${e.kind===3&&e.end-e.start<50?'':esc(compact)}</button>`;
+   return `<button class="block" ${e.kind===3?`data-finish="${e.end}"`:""} data-space="${s.key}" aria-label="${esc(text)}" title="${esc(text)}" style="left:${pct(e.start)};width:${(e.end-e.start)*100/60/(to-from)}%;--c:${color(e)}">${e.kind===3&&e.end-e.start<50?'':esc(compact)}</button>`;
   }).join('')+'</div>').join('');
-  const summary=s.bars.map(e=>`<button data-space="${s.key}" style="--slot:${color(e)}" class="slot-info ${active(e)?'current':''}"><b>${period(e)}</b> ${esc(title(e))}</button>`).join('');
+  const summary=s.bars.map(e=>`<button data-space="${s.key}" style="--slot:${color(e)}" data-start="${e.start}" data-finish="${e.end}" class="slot-info ${active(e)?'current':''}"><b>${period(e)}</b> ${esc(title(e))}</button>`).join('');
   return `<div class="lane"><button class="space" data-space="${s.key}">${icon(s.symbol)}<span>${labels[s.key]}<small class="${reserved(s)?'busy':''}">${s.park?'Paddock · ':''}${status(s)}</small></span></button><div class="tracks">${tracks||'<p>Aucune ouverture</p>'}</div></div>${summary?`<div class="summary" tabindex="0" role="group" aria-label="Créneaux · ${place(s)}">${summary}</div>`:''}`;
  }).join('')+`<div class="pin" style="left:calc(var(--name) + (100% - var(--name)) * ${(minute/60-from)/(to-from)} - 1px)"></div>`;
  if(!shown.length)$('grid').innerHTML='<p>Aucune réservation avec horaire et espace.</p>';
  centerTime();
- for(const row of $('grid').querySelectorAll('.summary')){
-  const current=row.querySelector('.current');
-  if(current)row.scrollLeft=current.offsetLeft-8;
- }
 }
+let timeline=null;
 function centerTime(){
- const pin=$('grid').querySelector('.pin'),scroll=$('scroll');
- $('grid').style.setProperty('--visible',scroll.clientWidth+'px');
+ const grid=$('grid'),scroll=$('scroll'),pin=grid.querySelector('.pin');
+ timeline=null;
+ grid.style.setProperty('--visible',scroll.clientWidth+'px');
  $('hint').hidden=!pin||scroll.scrollWidth<=scroll.clientWidth;
  if(!pin)return;
- const label=$('grid').querySelector('.space').offsetWidth;
+ const label=grid.querySelector('.space').offsetWidth;
+ const span=Number(grid.style.getPropertyValue('--span'))*60;
+ const scale=(grid.offsetWidth-label)/span;
  scroll.scrollLeft=pin.offsetLeft-label-(scroll.clientWidth-label)*.45;
+ timeline={origin:scroll.scrollLeft,scale,gridLabelWidth:label,rows:[...grid.querySelectorAll('.summary')],today:$('date').value===paris().date};
+ syncTimeline();
 }
+// Use the same time reference for dragging, the clock and the time slider.
+function syncTimeline(){
+ if(!timeline)return;
+ const {origin,scale,gridLabelWidth,rows,today}=timeline;
+ const scroll=$('scroll'),dx=scroll.scrollLeft-origin;
+ // At the left edge include the first slots even when the clock is near closing.
+ const cursor=dx<0&&scroll.scrollLeft<=1?Math.max(0,minute-origin/scale-(scroll.clientWidth-gridLabelWidth)*.45/scale):Math.max(0,Math.min(1439,minute+dx/scale));
+ const cutoff=today?cursor:0;
+ for(const row of rows){
+  const buttons=[...row.children];
+  for(const button of buttons){
+   button.hidden=Number(button.dataset.finish)<=cutoff;
+  }
+  const first=buttons.find(b=>!b.hidden);
+  row.hidden=!first;
+  if(!first)continue;
+  // Pan the strip with the axis, keeping the active or next label readable.
+  const gap=(Number(first.dataset.start)-cursor)*scale;
+  const inset=Math.min(Math.max(0,gap),Math.max(0,row.clientWidth-first.offsetWidth-12));
+  row.style.paddingLeft=inset+'px';
+  if(today){
+   const start=Number(first.dataset.start),end=Number(first.dataset.finish);
+   const ratio=Math.max(0,(cursor-start)/(end-start));
+   row.scrollLeft=dx===0?0:Math.min(1,Math.abs(dx)/20)*ratio*(first.offsetWidth+6);
+  }
+  if(!today){
+   const next=buttons.find(b=>Number(b.dataset.finish)>cursor);
+   row.scrollLeft=next?next.offsetLeft-inset:row.scrollWidth;
+  }
+ }
+ for(const bar of $('grid').querySelectorAll('[data-finish].block')){
+  bar.hidden=Number(bar.dataset.finish)<=cutoff;
+ }
+}
+$('scroll').addEventListener('scroll',syncTimeline,{passive:true});
 const state=e=>e.type==='repos'?'Repos':e.task?(e.done?'Fait':'À faire'):minute>=e.end?'Passé':active(e)?'En cours':'Réservé';
 function drawHorses(){
  const query=$('search').value.trim().toLowerCase();
@@ -183,11 +220,12 @@ function now(){
  load();
 }
 $('time').oninput=()=>{live=false;if(!$('dashboard').hidden)render()};
-$('date').onchange=()=>{live=false;load()};
+$('date').onchange=()=>{if($('date').value===paris().date)return now();live=false;load()};
 function moveDay(step){
  const day=new Date(($('date').value||paris().date)+'T12:00:00Z');
  day.setUTCDate(day.getUTCDate()+step);
  $('date').value=day.toISOString().slice(0,10);
+ if($('date').value===paris().date)return now();
  live=false;
  load();
 }
@@ -202,7 +240,7 @@ setInterval(()=>{
  const p=paris();
  if(p.date!==$('date').value){now();return}
  if(p.minute!==minute&&!$('dashboard').hidden){$('time').value=p.minute;render()}
-},10000);
+},1000);
 setInterval(()=>{
  if(!document.hidden&&!$('detail').open&&!$('dashboard').hidden)load(true);
 },120000);

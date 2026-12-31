@@ -164,3 +164,8 @@ select{min-height:36px}
 .slot-info.current{border-color:var(--slot);background:color-mix(in srgb,var(--slot) 14%,transparent)}
 
 .daynav{display:flex;align-items:center;gap:6px}.daynav button{font-size:22px;line-height:20px;min-width:40px;text-align:center}
+
+.summary[hidden],.slot-info[hidden],.block[hidden]{display:none}
+.track:has(>.block[data-finish]):not(:has(>.block:not([hidden]))){display:none}
+.summary{overscroll-behavior-x:auto}
+.slot-info{max-width:100%;overflow:hidden;text-overflow:ellipsis}
